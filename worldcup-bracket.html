@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FIFA World Cup Bracket — Leo Club of Kathmandu Dreams</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0a0a0f;
+    --dark: #0f1420;
+    --card-bg: #111827;
+    --card-border: #1e293b;
+    --green: #00ff87;
+    --green-dim: #00c96a;
+    --gold: #ffd700;
+    --gold-dim: #b8960c;
+    --red: #ff4757;
+    --text: #e2e8f0;
+    --text-muted: #64748b;
+    --grass: #0d2818;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    overflow-x: auto;
+  }
+
+  /* ── PITCH GRID BACKGROUND ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,255,135,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,255,135,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(0,255,135,0.06) 0%, transparent 60%),
+                radial-gradient(ellipse at 50% 100%, rgba(255,215,0,0.04) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── HEADER ── */
+  header {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    padding: 48px 24px 36px;
+    border-bottom: 1px solid rgba(0,255,135,0.12);
+    background: linear-gradient(180deg, rgba(0,255,135,0.05) 0%, transparent 100%);
+  }
+
+  .leo-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,215,0,0.08);
+    border: 1px solid rgba(255,215,0,0.25);
+    border-radius: 100px;
+    padding: 6px 16px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 20px;
+  }
+
+  .leo-badge::before { content: '🦁'; font-size: 14px; }
+
+  header h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(42px, 8vw, 96px);
+    letter-spacing: 0.04em;
+    line-height: 0.9;
+    background: linear-gradient(135deg, #ffffff 0%, var(--green) 50%, var(--gold) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 12px;
+  }
+
+  header p {
+    font-size: 14px;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+  }
+
+  /* ── TROPHY ICON ── */
+  .trophy {
+    font-size: 56px;
+    display: block;
+    margin-bottom: 16px;
+    animation: trophyPulse 2.5s ease-in-out infinite;
+    filter: drop-shadow(0 0 20px rgba(255,215,0,0.6));
+  }
+
+  @keyframes trophyPulse {
+    0%, 100% { transform: scale(1); filter: drop-shadow(0 0 20px rgba(255,215,0,0.6)); }
+    50% { transform: scale(1.08); filter: drop-shadow(0 0 35px rgba(255,215,0,0.9)); }
+  }
+
+  /* ── ROUND TABS ── */
+  .tabs-bar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    gap: 4px;
+    padding: 12px 24px;
+    background: rgba(10,10,15,0.92);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs-bar::-webkit-scrollbar { display: none; }
+
+  .tab-btn {
+    flex-shrink: 0;
+    padding: 8px 20px;
+    border-radius: 8px;
+    border: 1px solid var(--card-border);
+    background: transparent;
+    color: var(--text-muted);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .tab-btn:hover { border-color: var(--green); color: var(--green); }
+  .tab-btn.active {
+    background: var(--green);
+    color: #000;
+    border-color: var(--green);
+    font-weight: 700;
+  }
+
+  .tab-btn.completed::after {
+    content: ' ✓';
+    color: var(--green);
+  }
+  .tab-btn.completed { border-color: rgba(0,255,135,0.3); color: var(--text); }
+  .tab-btn.completed.active { color: #000; }
+  .tab-btn.completed.active::after { color: #000; }
+
+  /* ── ROUND SECTIONS ── */
+  .round-section {
+    display: none;
+    position: relative;
+    z-index: 1;
+    padding: 36px 24px 48px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  .round-section.active { display: block; }
+
+  .round-header {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  .round-header h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 42px;
+    letter-spacing: 0.06em;
+    color: var(--green);
+    text-shadow: 0 0 30px rgba(0,255,135,0.4);
+  }
+
+  .round-header p {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  .round-progress {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 4px 16px;
+    background: rgba(0,255,135,0.08);
+    border: 1px solid rgba(0,255,135,0.2);
+    border-radius: 100px;
+    font-size: 12px;
+    color: var(--green);
+    font-weight: 600;
+  }
+
+  /* ── MATCHES GRID ── */
+  .matches-grid {
+    display: grid;
+    gap: 16px;
+  }
+
+  .matches-grid.cols-2 { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
+  .matches-grid.cols-1 { grid-template-columns: 1fr; max-width: 480px; margin: 0 auto; }
+
+  /* ── MATCH CARD ── */
+  .match-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: border-color 0.3s, box-shadow 0.3s;
+    position: relative;
+  }
+
+  .match-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(0,255,135,0.3), transparent);
+  }
+
+  .match-card.has-winner {
+    border-color: rgba(0,255,135,0.25);
+    box-shadow: 0 4px 24px rgba(0,255,135,0.07);
+  }
+
+  .match-label {
+    padding: 10px 16px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--card-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .match-label .match-num {
+    background: rgba(255,255,255,0.05);
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+
+  /* ── TEAM BUTTON ── */
+  .team-btn {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 16px 20px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition: background 0.2s;
+    position: relative;
+    text-align: left;
+    color: var(--text);
+  }
+
+  .team-btn:hover:not(:disabled):not(.tbd) {
+    background: rgba(255,255,255,0.04);
+  }
+
+  .team-btn:disabled { cursor: default; }
+  .team-btn.tbd { cursor: default; }
+
+  .team-flag {
+    font-size: 28px;
+    flex-shrink: 0;
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+  }
+
+  .team-info { flex: 1; min-width: 0; }
+
+  .team-name {
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .team-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .team-btn.tbd .team-name { color: var(--text-muted); font-weight: 400; font-style: italic; }
+
+  .pick-indicator {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid var(--card-border);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    font-size: 11px;
+  }
+
+  /* ── WINNER STATE ── */
+  .team-btn.winner {
+    background: rgba(0,255,135,0.07);
+    animation: winnerFlash 0.4s ease;
+  }
+
+  @keyframes winnerFlash {
+    0% { background: rgba(0,255,135,0.3); }
+    100% { background: rgba(0,255,135,0.07); }
+  }
+
+  .team-btn.winner .pick-indicator {
+    background: var(--green);
+    border-color: var(--green);
+    color: #000;
+    font-weight: 700;
+  }
+
+  .team-btn.winner .team-name { color: var(--green); }
+
+  .team-btn.loser {
+    opacity: 0.4;
+  }
+
+  /* ── VS DIVIDER ── */
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    padding: 0 20px;
+    position: relative;
+  }
+
+  .vs-divider::before {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--card-border);
+  }
+
+  .vs-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--card-border);
+  }
+
+  .vs-label {
+    padding: 0 12px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+  }
+
+  /* ── ADVANCE BUTTON ── */
+  .advance-btn {
+    display: none;
+    width: calc(100% - 32px);
+    margin: 12px 16px 16px;
+    padding: 10px;
+    background: var(--green);
+    color: #000;
+    border: none;
+    border-radius: 10px;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.04em;
+    transition: all 0.2s;
+  }
+
+  .advance-btn:hover {
+    background: #00e87a;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 16px rgba(0,255,135,0.35);
+  }
+
+  .match-card.has-winner .advance-btn { display: block; }
+
+  /* ── FINAL SECTION ── */
+  #round-final .match-card {
+    max-width: 480px;
+    margin: 0 auto;
+    border-color: rgba(255,215,0,0.25);
+    box-shadow: 0 0 60px rgba(255,215,0,0.08);
+  }
+
+  #round-final .match-card::before {
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    opacity: 0.5;
+  }
+
+  #round-final .round-header h2 { color: var(--gold); text-shadow: 0 0 30px rgba(255,215,0,0.5); }
+  #round-final .team-btn.winner .team-name { color: var(--gold); }
+  #round-final .team-btn.winner .pick-indicator { background: var(--gold); border-color: var(--gold); }
+  #round-final .team-btn.winner { background: rgba(255,215,0,0.07); }
+
+  /* ── WINNER SECTION ── */
+  #round-champion {
+    display: none;
+    text-align: center;
+    padding: 60px 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  #round-champion.show { display: block; }
+
+  .champion-card {
+    max-width: 480px;
+    margin: 0 auto;
+    background: linear-gradient(135deg, rgba(255,215,0,0.1), rgba(0,255,135,0.05));
+    border: 1px solid rgba(255,215,0,0.35);
+    border-radius: 24px;
+    padding: 48px 32px;
+    box-shadow: 0 0 80px rgba(255,215,0,0.15), inset 0 1px 0 rgba(255,255,255,0.05);
+    animation: championAppear 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @keyframes championAppear {
+    0% { opacity: 0; transform: scale(0.7) translateY(30px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .champion-trophy { font-size: 80px; display: block; animation: spin1 1s ease; margin-bottom: 8px; }
+  @keyframes spin1 { 0% { transform: rotate(-15deg) scale(0.5); } 100% { transform: rotate(0deg) scale(1); } }
+
+  .champion-label {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+
+  .champion-flag { font-size: 64px; display: block; margin-bottom: 12px; }
+
+  .champion-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 56px;
+    letter-spacing: 0.06em;
+    background: linear-gradient(135deg, var(--gold), #fff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .confetti-shower {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 200;
+  }
+
+  /* ── NAV BUTTONS ── */
+  .nav-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 32px;
+    padding: 0 24px;
+  }
+
+  .btn-primary {
+    padding: 14px 32px;
+    background: var(--green);
+    color: #000;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.03em;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: #00e87a;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0,255,135,0.4);
+  }
+
+  .btn-primary:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .btn-secondary {
+    padding: 14px 32px;
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--text-muted);
+    color: var(--text);
+  }
+
+  /* ── RESET ── */
+  .reset-btn {
+    display: block;
+    margin: 24px auto 0;
+    padding: 8px 20px;
+    background: rgba(255,71,87,0.08);
+    border: 1px solid rgba(255,71,87,0.2);
+    border-radius: 8px;
+    color: var(--red);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .reset-btn:hover { background: rgba(255,71,87,0.15); }
+
+  /* ── PROGRESS BAR ── */
+  .global-progress {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: rgba(255,255,255,0.05);
+    z-index: 999;
+  }
+
+  .global-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--green), var(--gold));
+    transition: width 0.4s ease;
+    box-shadow: 0 0 8px rgba(0,255,135,0.6);
+  }
+
+  /* ── TOOLTIP ── */
+  .tooltip-hint {
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+    padding: 10px 20px;
+    background: rgba(255,255,255,0.02);
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.04);
+  }
+  .tooltip-hint span { color: var(--green); font-weight: 600; }
+
+  /* ── FOOTER ── */
+  footer {
+    position: relative; z-index: 1;
+    text-align: center;
+    padding: 24px;
+    font-size: 12px;
+    color: var(--text-muted);
+    border-top: 1px solid rgba(255,255,255,0.04);
+  }
+  footer strong { color: var(--gold); }
+
+  /* Confetti particles */
+  .confetti-piece {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    top: -20px;
+    animation: confettiFall linear forwards;
+  }
+  @keyframes confettiFall {
+    to { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  @media (max-width: 640px) {
+    .matches-grid.cols-2 { grid-template-columns: 1fr; }
+    header h1 { font-size: 48px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="global-progress"><div class="global-progress-fill" id="progressFill" style="width:0%"></div></div>
+
+<!-- HEADER -->
+<header>
+  <div class="leo-badge">Leo Club of Kathmandu Dreams</div>
+  <span class="trophy">🏆</span>
+  <h1>World Cup<br>2026</h1>
+  <p>Pick your winners · Round by Round · Be the Champion</p>
+</header>
+
+<!-- TABS -->
+<div class="tabs-bar" id="tabsBar">
+  <button class="tab-btn active" onclick="showRound('r32')" id="tab-r32">Round of 32</button>
+  <button class="tab-btn" onclick="showRound('r16')" id="tab-r16">Round of 16</button>
+  <button class="tab-btn" onclick="showRound('qf')" id="tab-qf">Quarter Finals</button>
+  <button class="tab-btn" onclick="showRound('sf')" id="tab-sf">Semi Finals</button>
+  <button class="tab-btn" onclick="showRound('final')" id="tab-final">⚽ Final</button>
+</div>
+
+<!-- ROUND OF 32 -->
+<div class="round-section active" id="round-r32">
+  <div class="round-header">
+    <h2>Round of 32</h2>
+    <p>Select the winner of each match to advance them to the Round of 16</p>
+    <div class="round-progress" id="prog-r32">0 / 16 matches decided</div>
+  </div>
+  <div class="tooltip-hint">⚽ <span>Tap a team</span> to pick them as the match winner</div>
+  <div class="matches-grid cols-2" id="grid-r32"></div>
+  <div class="nav-actions">
+    <button class="btn-primary" id="btn-r32-next" onclick="showRound('r16')" disabled>Continue to Round of 16 →</button>
+  </div>
+</div>
+
+<!-- ROUND OF 16 -->
+<div class="round-section" id="round-r16">
+  <div class="round-header">
+    <h2>Round of 16</h2>
+    <p>Winners from the Round of 32 battle it out</p>
+    <div class="round-progress" id="prog-r16">0 / 8 matches decided</div>
+  </div>
+  <div class="tooltip-hint">⚽ <span>Tap a team</span> to pick them as the match winner</div>
+  <div class="matches-grid cols-2" id="grid-r16"></div>
+  <div class="nav-actions">
+    <button class="btn-secondary" onclick="showRound('r32')">← Back</button>
+    <button class="btn-primary" id="btn-r16-next" onclick="showRound('qf')" disabled>Continue to Quarter Finals →</button>
+  </div>
+</div>
+
+<!-- QUARTER FINALS -->
+<div class="round-section" id="round-qf">
+  <div class="round-header">
+    <h2>Quarter Finals</h2>
+    <p>The best 8 teams compete for a spot in the semis</p>
+    <div class="round-progress" id="prog-qf">0 / 4 matches decided</div>
+  </div>
+  <div class="tooltip-hint">⚽ <span>Tap a team</span> to pick them as the match winner</div>
+  <div class="matches-grid cols-2" id="grid-qf"></div>
+  <div class="nav-actions">
+    <button class="btn-secondary" onclick="showRound('r16')">← Back</button>
+    <button class="btn-primary" id="btn-qf-next" onclick="showRound('sf')" disabled>Continue to Semi Finals →</button>
+  </div>
+</div>
+
+<!-- SEMI FINALS -->
+<div class="round-section" id="round-sf">
+  <div class="round-header">
+    <h2>Semi Finals</h2>
+    <p>Four teams remain — who will make the Grand Final?</p>
+    <div class="round-progress" id="prog-sf">0 / 2 matches decided</div>
+  </div>
+  <div class="tooltip-hint">⚽ <span>Tap a team</span> to pick them as the match winner</div>
+  <div class="matches-grid cols-1" id="grid-sf"></div>
+  <div class="nav-actions">
+    <button class="btn-secondary" onclick="showRound('qf')">← Back</button>
+    <button class="btn-primary" id="btn-sf-next" onclick="showRound('final')" disabled>Continue to Grand Final →</button>
+  </div>
+</div>
+
+<!-- FINAL -->
+<div class="round-section" id="round-final">
+  <div class="round-header">
+    <h2>⭐ The Grand Final ⭐</h2>
+    <p>The two best teams in the world — who lifts the trophy?</p>
+    <div class="round-progress" id="prog-final">Pick your World Champion</div>
+  </div>
+  <div class="tooltip-hint">🏆 <span>Tap the team</span> you believe will be World Champions</div>
+  <div class="matches-grid cols-1" id="grid-final"></div>
+  <div class="nav-actions">
+    <button class="btn-secondary" onclick="showRound('sf')">← Back</button>
+  </div>
+</div>
+
+<!-- CHAMPION -->
+<div id="round-champion">
+  <div class="champion-card">
+    <span class="champion-trophy">🏆</span>
+    <div class="champion-label">🌍 World Cup 2026 Champion</div>
+    <span class="champion-flag" id="champion-flag"></span>
+    <div class="champion-name" id="champion-name"></div>
+    <div style="margin-top:20px;font-size:13px;color:var(--text-muted);">Your prediction has been locked in!</div>
+  </div>
+  <div style="text-align:center;margin-top:32px;">
+    <button class="btn-secondary" onclick="showRound('final')">← Edit Final Pick</button>
+  </div>
+</div>
+
+<div class="confetti-shower" id="confettiShower"></div>
+
+<button class="reset-btn" onclick="resetAll()">🔄 Reset All Predictions</button>
+
+<footer>
+  <p>Crafted with ❤️ for <strong>Leo Club of Kathmandu Dreams</strong> · FIFA World Cup 2026 Bracket Challenge</p>
+</footer>
+
+<script>
+// ─────────────────────────────────────────────
+// DATA: 32 teams for Round of 32
+// ─────────────────────────────────────────────
+const TEAMS_R32 = [
+  // Match 1-16 (pairs)
+  { id:'BRA', name:'Brazil',       flag:'🇧🇷', group:'A' },
+  { id:'POL', name:'Poland',       flag:'🇵🇱', group:'A' },
+  { id:'FRA', name:'France',       flag:'🇫🇷', group:'B' },
+  { id:'AUS', name:'Australia',    flag:'🇦🇺', group:'B' },
+  { id:'ENG', name:'England',      flag:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', group:'C' },
+  { id:'SEN', name:'Senegal',      flag:'🇸🇳', group:'C' },
+  { id:'ARG', name:'Argentina',    flag:'🇦🇷', group:'D' },
+  { id:'MEX', name:'Mexico',       flag:'🇲🇽', group:'D' },
+  { id:'ESP', name:'Spain',        flag:'🇪🇸', group:'E' },
+  { id:'JPN', name:'Japan',        flag:'🇯🇵', group:'E' },
+  { id:'GER', name:'Germany',      flag:'🇩🇪', group:'F' },
+  { id:'MAR', name:'Morocco',      flag:'🇲🇦', group:'F' },
+  { id:'POR', name:'Portugal',     flag:'🇵🇹', group:'G' },
+  { id:'URU', name:'Uruguay',      flag:'🇺🇾', group:'G' },
+  { id:'NED', name:'Netherlands',  flag:'🇳🇱', group:'H' },
+  { id:'USA', name:'USA',          flag:'🇺🇸', group:'H' },
+  { id:'BEL', name:'Belgium',      flag:'🇧🇪', group:'I' },
+  { id:'CRO', name:'Croatia',      flag:'🇭🇷', group:'I' },
+  { id:'ITA', name:'Italy',        flag:'🇮🇹', group:'J' },
+  { id:'ECU', name:'Ecuador',      flag:'🇪🇨', group:'J' },
+  { id:'COL', name:'Colombia',     flag:'🇨🇴', group:'K' },
+  { id:'DEN', name:'Denmark',      flag:'🇩🇰', group:'K' },
+  { id:'SUI', name:'Switzerland',  flag:'🇨🇭', group:'L' },
+  { id:'NGR', name:'Nigeria',      flag:'🇳🇬', group:'L' },
+  { id:'KOR', name:'South Korea',  flag:'🇰🇷', group:'M' },
+  { id:'SRB', name:'Serbia',       flag:'🇷🇸', group:'M' },
+  { id:'TUR', name:'Türkiye',      flag:'🇹🇷', group:'N' },
+  { id:'GHA', name:'Ghana',        flag:'🇬🇭', group:'N' },
+  { id:'UKR', name:'Ukraine',      flag:'🇺🇦', group:'O' },
+  { id:'IRN', name:'Iran',         flag:'🇮🇷', group:'O' },
+  { id:'MEX2', name:'Saudi Arabia',flag:'🇸🇦', group:'P' },
+  { id:'AUT', name:'Austria',      flag:'🇦🇹', group:'P' },
+];
+
+// State
+let picks = {
+  r32: new Array(16).fill(null),
+  r16: new Array(8).fill(null),
+  qf:  new Array(4).fill(null),
+  sf:  new Array(2).fill(null),
+  final: new Array(1).fill(null),
+};
+
+let currentRound = 'r32';
+
+const ROUNDS = ['r32', 'r16', 'qf', 'sf', 'final'];
+const ROUND_SIZES = { r32: 16, r16: 8, qf: 4, sf: 2, final: 1 };
+const NEXT_ROUND = { r32: 'r16', r16: 'qf', qf: 'sf', sf: 'final' };
+
+// ─── GET TEAMS FOR A MATCH IN A ROUND ───
+function getTeamForSlot(round, slot) {
+  if (round === 'r32') {
+    const a = TEAMS_R32[slot * 2];
+    const b = TEAMS_R32[slot * 2 + 1];
+    return [a, b];
+  }
+  // For later rounds, winners come from prev round
+  const prevRound = ROUNDS[ROUNDS.indexOf(round) - 1];
+  const aSlot = slot * 2;
+  const bSlot = slot * 2 + 1;
+  const a = picks[prevRound][aSlot];
+  const b = picks[prevRound][bSlot];
+  return [a, b];
+}
+
+// ─── RENDER A ROUND ───
+function renderRound(round) {
+  const grid = document.getElementById(`grid-${round}`);
+  if (!grid) return;
+  const count = ROUND_SIZES[round];
+  grid.innerHTML = '';
+
+  for (let i = 0; i < count; i++) {
+    const [teamA, teamB] = getTeamForSlot(round, i);
+    const winner = picks[round][i];
+    const card = createMatchCard(round, i, teamA, teamB, winner, count);
+    grid.appendChild(card);
+  }
+
+  updateProgress(round);
+  updateNextBtn(round);
+}
+
+function createMatchCard(round, matchIdx, teamA, teamB, winner, total) {
+  const card = document.createElement('div');
+  card.className = 'match-card' + (winner ? ' has-winner' : '');
+  card.id = `card-${round}-${matchIdx}`;
+
+  const matchNum = matchIdx + 1;
+  const label = document.createElement('div');
+  label.className = 'match-label';
+  label.innerHTML = `<span>Match</span><span class="match-num">#${matchNum}</span>`;
+  card.appendChild(label);
+
+  const teams = [teamA, teamB];
+  teams.forEach((team, ti) => {
+    const btn = document.createElement('button');
+    btn.className = 'team-btn';
+
+    if (!team) {
+      btn.classList.add('tbd');
+      btn.disabled = true;
+      btn.innerHTML = `
+        <div class="team-flag">—</div>
+        <div class="team-info">
+          <div class="team-name">TBD</div>
+          <div class="team-sub">Waiting for previous round</div>
+        </div>
+        <div class="pick-indicator"></div>
+      `;
+    } else {
+      if (winner) {
+        if (winner.id === team.id) btn.classList.add('winner');
+        else btn.classList.add('loser');
+      }
+
+      btn.innerHTML = `
+        <div class="team-flag">${team.flag}</div>
+        <div class="team-info">
+          <div class="team-name">${team.name}</div>
+          <div class="team-sub">${team.group ? 'Group ' + team.group : ''}</div>
+        </div>
+        <div class="pick-indicator">${(winner && winner.id === team.id) ? '✓' : ''}</div>
+      `;
+
+      if (!winner) {
+        btn.onclick = () => pickWinner(round, matchIdx, team);
+      } else {
+        btn.onclick = () => pickWinner(round, matchIdx, team);
+      }
+    }
+
+    card.appendChild(btn);
+
+    if (ti === 0) {
+      const vs = document.createElement('div');
+      vs.className = 'vs-divider';
+      vs.innerHTML = '<span class="vs-label">VS</span>';
+      card.appendChild(vs);
+    }
+  });
+
+  // Change pick button
+  if (winner) {
+    const changeBtn = document.createElement('button');
+    changeBtn.className = 'advance-btn';
+    changeBtn.textContent = `✓ ${winner.name} advances — Change pick`;
+    card.appendChild(changeBtn);
+    changeBtn.onclick = (e) => {
+      e.stopPropagation();
+      // Clicking re-renders for selection
+    };
+  }
+
+  return card;
+}
+
+// ─── PICK WINNER ───
+function pickWinner(round, matchIdx, team) {
+  const oldWinner = picks[round][matchIdx];
+  picks[round][matchIdx] = team;
+
+  // Cascade: clear downstream if winner changed
+  if (!oldWinner || oldWinner.id !== team.id) {
+    cascadeClear(round, matchIdx);
+  }
+
+  // Re-render this round
+  renderRound(round);
+
+  // Re-render next round if it exists
+  const next = NEXT_ROUND[round];
+  if (next) renderRound(next);
+
+  // Ripple through all subsequent rounds too
+  let r = next;
+  while (r) {
+    const nxt = NEXT_ROUND[r];
+    if (nxt) renderRound(nxt);
+    r = nxt;
+  }
+
+  // Check champion
+  if (round === 'final' && picks.final[0]) {
+    showChampion(picks.final[0]);
+  }
+
+  updateGlobalProgress();
+}
+
+// ─── CASCADE CLEAR ───
+function cascadeClear(round, matchIdx) {
+  // When a pick changes in a round, we need to clear downstream affected picks
+  const roundIdx = ROUNDS.indexOf(round);
+  let affectedSlot = matchIdx;
+
+  for (let ri = roundIdx + 1; ri < ROUNDS.length; ri++) {
+    const r = ROUNDS[ri];
+    affectedSlot = Math.floor(affectedSlot / 2);
+    const prev = picks[r][affectedSlot];
+    // Check if prev winner came from the affected match
+    if (prev) {
+      // We need to clear if the winner is no longer a valid pick
+      const [ta, tb] = getTeamForSlot(r, affectedSlot);
+      if (!ta || !tb || (prev.id !== (ta && ta.id) && prev.id !== (tb && tb.id))) {
+        picks[r][affectedSlot] = null;
+      }
+    }
+  }
+  // Also clear final champion
+  if (round !== 'final') {
+    picks.final[0] = null;
+    document.getElementById('round-champion').classList.remove('show');
+  }
+}
+
+// ─── SHOW ROUND ───
+function showRound(round) {
+  currentRound = round;
+  document.querySelectorAll('.round-section').forEach(s => s.classList.remove('active'));
+  document.getElementById(`round-${round}`).classList.add('active');
+  document.getElementById('round-champion').classList.remove('show');
+
+  // Update tabs
+  document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+  const tab = document.getElementById(`tab-${round}`);
+  if (tab) tab.classList.add('active');
+
+  renderRound(round);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ─── PROGRESS ───
+function updateProgress(round) {
+  const total = ROUND_SIZES[round];
+  const done = picks[round].filter(p => p !== null).length;
+  const el = document.getElementById(`prog-${round}`);
+  if (el && round !== 'final') el.textContent = `${done} / ${total} matches decided`;
+
+  // Tab completion
+  const tab = document.getElementById(`tab-${round}`);
+  if (tab) {
+    if (done === total) tab.classList.add('completed');
+    else tab.classList.remove('completed');
+  }
+}
+
+function updateNextBtn(round) {
+  const total = ROUND_SIZES[round];
+  const done = picks[round].filter(p => p !== null).length;
+  const btn = document.getElementById(`btn-${round}-next`);
+  if (btn) btn.disabled = done < total;
+}
+
+function updateGlobalProgress() {
+  const totalPicks = 16 + 8 + 4 + 2 + 1; // 31
+  const done = ['r32','r16','qf','sf','final'].reduce((acc, r) =>
+    acc + picks[r].filter(p => p !== null).length, 0);
+  const pct = (done / totalPicks) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+}
+
+// ─── CHAMPION ───
+function showChampion(team) {
+  document.getElementById('champion-flag').textContent = team.flag;
+  document.getElementById('champion-name').textContent = team.name;
+  document.getElementById('round-champion').classList.add('show');
+  launchConfetti();
+}
+
+// ─── CONFETTI ───
+function launchConfetti() {
+  const shower = document.getElementById('confettiShower');
+  shower.innerHTML = '';
+  const colors = ['#ffd700','#00ff87','#ff4757','#ffffff','#a29bfe','#fd79a8'];
+  for (let i = 0; i < 80; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.cssText = `
+      left: ${Math.random()*100}vw;
+      background: ${colors[Math.floor(Math.random()*colors.length)]};
+      width: ${6 + Math.random()*8}px;
+      height: ${6 + Math.random()*8}px;
+      border-radius: ${Math.random() > 0.5 ? '50%' : '0'};
+      animation-duration: ${1.5 + Math.random()*2.5}s;
+      animation-delay: ${Math.random()*0.8}s;
+      opacity: ${0.7 + Math.random()*0.3};
+    `;
+    shower.appendChild(piece);
+  }
+  setTimeout(() => shower.innerHTML = '', 4000);
+}
+
+// ─── RESET ───
+function resetAll() {
+  if (!confirm('Reset all your predictions? This cannot be undone.')) return;
+  picks = {
+    r32: new Array(16).fill(null),
+    r16: new Array(8).fill(null),
+    qf:  new Array(4).fill(null),
+    sf:  new Array(2).fill(null),
+    final: new Array(1).fill(null),
+  };
+  document.getElementById('round-champion').classList.remove('show');
+  document.getElementById('confettiShower').innerHTML = '';
+  document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('completed'));
+  showRound('r32');
+  updateGlobalProgress();
+}
+
+// ─── INIT ───
+renderRound('r32');
+updateGlobalProgress();
+</script>
+</body>
+</html>
